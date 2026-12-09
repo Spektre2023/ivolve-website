@@ -4,151 +4,327 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Depth Hero Test — Ivolve Studios</title>
+<title>Depth Scroll Test — Ivolve Studios</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Syne:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#060606;--text:#f4f1ec;--text-muted:#c9c5bf;--text-dim:#9b958d;
+  --bg:#060606;--bg2:#090909;--border:rgba(255,255,255,0.08);
+  --text:#f4f1ec;--text-muted:#c9c5bf;--text-dim:#9b958d;
   --accent:#c9a87c;--accent2:#e0c89a;
   --font-display:'Cormorant Garamond',serif;--font-ui:'Syne',sans-serif;
-  --p:0; /* scroll progress 0..1, set by JS */
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--bg);color:var(--text);font-family:var(--font-ui)}
 body{overflow-x:hidden}
+img{display:block}
 
-/* ---- test banner ---- */
 .test-flag{position:fixed;top:12px;left:12px;z-index:50;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
   background:rgba(6,6,6,.7);border:1px solid rgba(201,168,124,.4);color:var(--accent);padding:6px 10px;border-radius:2px;backdrop-filter:blur(6px)}
 .test-flag b{color:var(--text)}
 
-/* ---- depth hero ---- */
-.dh{position:relative;height:320vh}               /* scroll runway */
-.dh-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#000}
-.dh-layer{position:absolute;inset:0;will-change:transform,opacity;pointer-events:none}
-.dh-layer img{width:100%;height:100%;object-fit:cover;display:block}
+.eyebrow{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--accent2)}
+.sec-title{font-family:var(--font-display);font-weight:300;font-size:clamp(36px,5.2vw,72px);line-height:1;letter-spacing:-.01em}
+.sec-title em{font-style:italic;color:var(--accent2)}
 
-/* L0: background plate (day under dusk). Slowest. */
-.dh-plate{transform:scale(calc(1.18 - var(--p)*0.10))}
-.dh-plate .dusk{position:absolute;inset:0;opacity:var(--dusk,0)}
+/* ============ shared pinned-scene system ============ */
+.pin{position:relative}
+.pin-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#000}
+/* 16:9 scene that always covers the stage. No transform / z-index on it, so layers and copy can interleave. */
+.scene{--sw:max(100vw,177.78vh);--sh:max(56.25vw,100vh);--cx:.5;
+  position:absolute;width:var(--sw);height:var(--sh);left:calc(50% - var(--sw)*var(--cx));top:calc(50% - var(--sh)/2)}
+.layer{position:absolute;inset:0;will-change:transform;pointer-events:none}
+.layer img{position:absolute;inset:0;width:100%;height:100%}
+.layer .dusk{opacity:var(--dusk,0)}
+.shade{position:absolute;inset:0;pointer-events:none;z-index:6;
+  background:radial-gradient(ellipse at 50% 45%,transparent 50%,rgba(0,0,0,.45) 100%),linear-gradient(to bottom,transparent 72%,var(--bg) 100%)}
+.pin.is-loading .layer:not(.base){visibility:hidden}
 
-/* Headline sits BETWEEN the plate and the building layer */
-.dh-copy{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
-  padding:0 16px;transform:translateY(calc(var(--p)*-14vh)) scale(calc(1 - var(--p)*0.08));opacity:calc(1 - var(--p)*1.6)}
-.dh-eyebrow{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--accent2);margin-bottom:18px}
-.dh-title{font-family:var(--font-display);font-weight:300;font-size:clamp(44px,9vw,148px);line-height:.92;letter-spacing:-.01em;
-  text-shadow:0 2px 40px rgba(0,0,0,.35)}
+/* contact shadow for the couple (the clean plate has none) */
+.c-shadow{position:absolute;left:76.5%;top:97.2%;width:12%;height:2.6%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(0,0,0,.42),rgba(0,0,0,0));filter:blur(4px)}
+.people img{filter:brightness(var(--pb,1)) saturate(var(--ps,1))}
+
+/* ============ 1. hero ============ */
+.dh{height:340vh}
+.dh .plate{z-index:1}.dh .dh-copy{z-index:2}.dh .garden{z-index:3}.dh .people{z-index:4}
+.dh-copy{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 16px;will-change:transform,opacity}
+.dh-copy .eyebrow{margin-bottom:18px}
+.dh-title{font-family:var(--font-display);font-weight:300;font-size:clamp(44px,9vw,148px);line-height:.92;letter-spacing:-.01em;text-shadow:0 2px 40px rgba(0,0,0,.45)}
 .dh-title em{font-style:italic;color:var(--accent2)}
+.dh-beat{position:absolute;z-index:7;left:0;right:0;bottom:13vh;text-align:center;padding:0 16px;opacity:var(--beat,0);transform:translateY(calc((1 - var(--beat,0))*30px))}
+.dh-beat p{font-family:var(--font-display);font-style:italic;font-size:clamp(24px,3.2vw,44px);text-shadow:0 2px 24px rgba(0,0,0,.6)}
+.dh-beat span{display:block;margin-top:10px;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--text-muted)}
+.cue{position:absolute;z-index:7;bottom:28px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--text-dim);opacity:var(--cue,1)}
 
-/* L1: building cut-out (NB3). Mid speed. */
-.dh-building{transform-origin:50% 100%;transform:scale(calc(1.10 - var(--p)*0.04))}
-/* L2: people / foreground (NB3). Fastest; contact point pinned to bottom edge. */
-.dh-front{transform-origin:50% 100%;transform:scale(calc(1.06 + var(--p)*0.10))}
+/* ============ 2. built in layers ============ */
+.bl{height:460vh}
+.bl .clay{z-index:1}.bl .real{z-index:2}.bl .garden{z-index:3}.bl .people{z-index:4}
+.bl .real img.day{clip-path:inset(0 calc((1 - var(--wipe,0))*100%) 0 0)}
+.bl .wipe-line{position:absolute;top:0;bottom:0;width:2px;left:calc(var(--wipe,0)*100%);background:linear-gradient(to bottom,transparent,var(--accent2) 15%,var(--accent2) 85%,transparent);
+  box-shadow:0 0 18px rgba(224,200,154,.7);opacity:var(--wl,0)}
+.bl-rail{position:absolute;z-index:8;left:clamp(16px,5vw,72px);top:50%;transform:translateY(-50%);max-width:340px}
+.bl-rail .eyebrow{margin-bottom:14px}
+.bl-rail .sec-title{margin-bottom:28px;text-shadow:0 2px 30px rgba(0,0,0,.5)}
+.bl-steps{list-style:none;border-left:1px solid rgba(255,255,255,.18)}
+.bl-steps li{padding:10px 0 10px 18px;position:relative;color:rgba(244,241,236,.45);transition:color .4s}
+.bl-steps li b{display:block;font-family:var(--font-display);font-weight:400;font-size:24px;letter-spacing:.01em}
+.bl-steps li span{display:block;font-size:12px;line-height:1.5;max-height:0;overflow:hidden;opacity:0;transition:max-height .5s,opacity .5s}
+.bl-steps li.on{color:var(--text)}
+.bl-steps li.on span{max-height:60px;opacity:1;color:var(--text-muted)}
+.bl-steps li.on::before{content:'';position:absolute;left:-2px;top:12px;bottom:12px;width:3px;background:var(--accent)}
+.bl-rail-bg{position:absolute;z-index:7;inset:0;pointer-events:none;background:linear-gradient(to right,rgba(0,0,0,.62),rgba(0,0,0,.25) 38%,transparent 60%)}
 
-/* vignette + bottom fade into next section */
-.dh-shade{position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(0,0,0,.45) 100%),
-             linear-gradient(to bottom,transparent 70%,var(--bg) 100%);
-  opacity:calc(.55 + var(--p)*.45)}
+/* ============ 3. work in depth ============ */
+.wd{padding:16vh clamp(16px,5vw,72px) 10vh;max-width:1500px;margin:0 auto}
+.wd-head{margin-bottom:7vh;max-width:640px}
+.wd-head .eyebrow{margin-bottom:14px}
+.wd-head p{color:var(--text-muted);line-height:1.7;margin-top:18px}
+.wd-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:clamp(14px,2vw,28px)}
+.dc{position:relative;overflow:hidden;background:#111;border-radius:2px;cursor:default}
+.dc.wide{grid-column:1 / -1;aspect-ratio:16/9}
+.dc.land{aspect-ratio:3/2;align-self:end}
+.dc.port{aspect-ratio:3/4}
+.dc .layer{transform-origin:50% 100%}
+.dc .far{transform-origin:50% 50%}
+.dc-cap{position:absolute;z-index:5;left:0;right:0;bottom:0;padding:48px 22px 18px;background:linear-gradient(to top,rgba(0,0,0,.7),transparent)}
+.dc-cap b{display:block;font-family:var(--font-display);font-weight:400;font-size:clamp(20px,2vw,28px)}
+.dc-cap span{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--text-dim)}
 
-/* second beat */
-.dh-beat{position:absolute;left:0;right:0;bottom:12vh;text-align:center;padding:0 16px;
-  opacity:var(--beat,0);transform:translateY(calc((1 - var(--beat,0))*30px))}
-.dh-beat p{font-family:var(--font-display);font-style:italic;font-size:clamp(22px,3vw,40px);color:var(--text)}
-.dh-beat span{display:block;margin-top:10px;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--text-dim)}
+/* ============ 4. rollout ============ */
+.ro{padding:12vh clamp(16px,5vw,72px) 18vh;max-width:1100px;margin:0 auto;border-top:1px solid var(--border)}
+.ro .eyebrow{margin-bottom:14px}
+.ro .sec-title{margin-bottom:5vh}
+.ro-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1px;background:var(--border);border:1px solid var(--border)}
+.ro-item{background:var(--bg);padding:26px 22px}
+.ro-item small{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--accent)}
+.ro-item b{display:block;font-family:var(--font-display);font-weight:400;font-size:26px;margin:8px 0 10px}
+.ro-item p{font-size:14px;line-height:1.65;color:var(--text-muted)}
 
-.dh-cue{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:.3em;text-transform:uppercase;
-  color:var(--text-dim);opacity:calc(1 - var(--p)*6)}
-
-/* poster fallback until all layers have loaded */
-.dh.is-loading .dh-layer:not(.dh-plate){opacity:0}
-
-/* ---- after section ---- */
-.after{min-height:100vh;padding:18vh 16px;max-width:820px;margin:0 auto}
-.after h2{font-family:var(--font-display);font-weight:300;font-size:clamp(34px,5vw,64px);margin-bottom:24px}
-.after p{color:var(--text-muted);line-height:1.7;margin-bottom:16px}
-.after code{color:var(--accent2)}
-
-@media (max-width:700px){
-  .dh{height:260vh}
-  .dh-plate img,.dh-building img,.dh-front img{object-position:58% 50%}
+@media (max-width:760px){
+  .dh{height:280vh}.bl{height:400vh}
+  .dh .scene,.bl .scene{--cx:.68}
+  .dh-copy{justify-content:flex-start;padding-top:17vh}
+  .bl-rail{top:auto;bottom:6vh;transform:none;right:16px;max-width:none}
+  .bl-rail .sec-title{font-size:34px;margin-bottom:16px}
+  .bl-steps li{padding:6px 0 6px 14px}.bl-steps li b{font-size:19px}
+  .bl-rail-bg{background:linear-gradient(to top,rgba(0,0,0,.8),rgba(0,0,0,.2) 55%,transparent 70%)}
+  .wd-grid{grid-template-columns:1fr}
+  .dc.wide,.dc.land{aspect-ratio:4/3}
 }
 </style>
 </head>
 <body>
 
-<div class="test-flag">Test page · <b id="modeLabel">plates only</b></div>
+<div class="test-flag">Test page · <b>Nano Banana 3 depth</b></div>
 
-<section class="dh is-loading" id="depthHero" aria-label="Featured project">
-  <div class="dh-stage">
-    <div class="dh-layer dh-plate">
-      <img class="day" src="img/day.jpg" alt="Residential building entry, rendered by Ivolve Studios">
-      <img class="dusk" src="img/dusk.jpg" alt="" aria-hidden="true">
+<!-- ================= 1. HERO ================= -->
+<section class="pin dh is-loading" id="hero" aria-label="Featured project">
+  <div class="pin-stage">
+    <div class="scene">
+      <div class="layer plate base" data-anchor="0.5,0.62">
+        <img src="layers/plate-day.jpg" alt="Residential building entry, rendered by Ivolve Studios">
+        <img class="dusk" src="layers/plate-dusk.jpg" alt="" aria-hidden="true">
+      </div>
+      <div class="layer garden" data-anchor="0.5,0.91">
+        <img src="layers/garden-day.webp" alt="" aria-hidden="true">
+        <img class="dusk" src="layers/garden-dusk.webp" alt="" aria-hidden="true">
+      </div>
+      <div class="layer people" data-anchor="0.823,0.985">
+        <div class="c-shadow"></div>
+        <img src="layers/people.webp" alt="" aria-hidden="true">
+      </div>
     </div>
-
     <div class="dh-copy">
-      <div class="dh-eyebrow">Ivolve Studios · Sydney</div>
+      <div class="eyebrow">Ivolve Studios · Sydney</div>
       <h1 class="dh-title">Architecture,<br><em>before it exists.</em></h1>
     </div>
-
-    <!-- NB3 layer slots: filled automatically when the files exist -->
-    <div class="dh-layer dh-building" data-layer="building"></div>
-    <div class="dh-layer dh-front" data-layer="front"></div>
-
-    <div class="dh-shade"></div>
+    <div class="shade"></div>
     <div class="dh-beat"><p>Day to dusk, from a single model.</p><span>Photoreal CGI · Film · Virtual Tours</span></div>
-    <div class="dh-cue">Scroll</div>
+    <div class="cue">Scroll</div>
   </div>
 </section>
 
-<section class="after">
-  <h2>What you're looking at</h2>
-  <p>This is a test of a layered, scroll-driven hero for the Ivolve website. As you scroll, the camera eases back, the headline recedes, and the building moves from day to dusk.</p>
-  <p>Right now it runs on the two finished renders only. When the Nano Banana 3 layer split is added (<code>layers/building.png</code> and <code>layers/front.png</code>), the building and the people separate from the background and move at their own speeds, with the headline sitting between them.</p>
+<!-- ================= 2. BUILT IN LAYERS ================= -->
+<section class="pin bl is-loading" id="layers" aria-label="How a render comes together">
+  <div class="pin-stage">
+    <div class="scene">
+      <div class="layer clay base"><img src="layers/plate-clay.jpg" alt="White clay model of the building entry"></div>
+      <div class="layer real base">
+        <img class="day" src="layers/plate-day.jpg" alt="The same entry, fully rendered">
+        <img class="dusk" src="layers/plate-dusk.jpg" alt="" aria-hidden="true">
+        <div class="wipe-line"></div>
+      </div>
+      <div class="layer garden">
+        <img src="layers/garden-day.webp" alt="" aria-hidden="true">
+        <img class="dusk" src="layers/garden-dusk.webp" alt="" aria-hidden="true">
+      </div>
+      <div class="layer people">
+        <div class="c-shadow"></div>
+        <img src="layers/people.webp" alt="" aria-hidden="true">
+      </div>
+    </div>
+    <div class="shade"></div>
+    <div class="bl-rail-bg"></div>
+    <div class="bl-rail">
+      <div class="eyebrow">How a render comes together</div>
+      <h2 class="sec-title">Built in <em>layers.</em></h2>
+      <ol class="bl-steps">
+        <li data-step="0"><b>Model</b><span>Every project starts as an accurate 3D model, built from the architect's drawings.</span></li>
+        <li data-step="1"><b>Materials</b><span>Brick, stone, metal and glass, each matched to the real specification.</span></li>
+        <li data-step="2"><b>Landscape</b><span>Planting and hardscape set the building into its street.</span></li>
+        <li data-step="3"><b>Life</b><span>People give scale and tell buyers how the place will feel.</span></li>
+        <li data-step="4"><b>Light</b><span>The same scene, relit from morning to night.</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3. WORK IN DEPTH ================= -->
+<section class="wd" id="work" aria-label="Selected work">
+  <div class="wd-head">
+    <div class="eyebrow">Selected work</div>
+    <h2 class="sec-title">Work, <em>in depth.</em></h2>
+    <p>Each image is split into its own planes, so the view opens up as you scroll past. On a computer, move your mouse over an image as well.</p>
+  </div>
+  <div class="wd-grid">
+    <article class="dc wide">
+      <div class="layer far"><img src="layers/cards/beachbar-far.jpg" alt="Beach bar at The Esplanade, Surfers Paradise, rendered by Ivolve Studios"></div>
+      <div class="layer mid" data-d="1"><img src="layers/cards/beachbar-mid.webp" alt="" aria-hidden="true"></div>
+      <div class="layer near" data-d="2"><img src="layers/cards/beachbar-near.webp" alt="" aria-hidden="true"></div>
+      <div class="dc-cap"><b>The Esplanade</b><span>Surfers Paradise</span></div>
+    </article>
+    <article class="dc land">
+      <div class="layer far"><img src="layers/cards/terrace-far.jpg" alt="Harbour terrace at 22 Yarranabbe Road, Darling Point, rendered by Ivolve Studios"></div>
+      <div class="layer mid" data-d="1"><img src="layers/cards/terrace-mid.webp" alt="" aria-hidden="true"></div>
+      <div class="layer near" data-d="2"><img src="layers/cards/terrace-near.webp" alt="" aria-hidden="true"></div>
+      <div class="dc-cap"><b>22 Yarranabbe Road</b><span>Darling Point</span></div>
+    </article>
+    <article class="dc port">
+      <div class="layer far"><img src="layers/cards/surfer-far.jpg" alt="42 North Steyne, Manly, seen from the surf, rendered by Ivolve Studios"></div>
+      <div class="layer mid" data-d="1"><img src="layers/cards/surfer-mid.webp" alt="" aria-hidden="true"></div>
+      <div class="layer near" data-d="2"><img src="layers/cards/surfer-near.webp" alt="" aria-hidden="true"></div>
+      <div class="dc-cap"><b>42 North Steyne</b><span>Manly</span></div>
+    </article>
+  </div>
+</section>
+
+<!-- ================= 4. ROLLOUT ================= -->
+<section class="ro" aria-label="Where this goes on the website">
+  <div class="eyebrow">For Sunny — not part of the design</div>
+  <h2 class="sec-title">Where this goes on <em>the live site.</em></h2>
+  <div class="ro-list">
+    <div class="ro-item"><small>Home · top</small><b>Depth hero</b><p>Replaces the current hero. One featured project per launch, swapped seasonally. Each new hero costs about US$0.30 in Nano Banana 3 splits.</p></div>
+    <div class="ro-item"><small>Services</small><b>Built in layers</b><p>Sits above the six service cards and shows the craft from clay model to final light. Works with any project where we have the render.</p></div>
+    <div class="ro-item"><small>Portfolio</small><b>Work in depth</b><p>The first three to six cover images in the portfolio grid get split planes. Gallery lightbox stays flat so the renders are seen exactly as delivered.</p></div>
+    <div class="ro-item"><small>Virtual Tours</small><b>Step-in intro</b><p>A short push through the Ace Residences entry before the tour frame appears, so it feels like walking into the tour.</p></div>
+    <div class="ro-item"><small>Contact · bottom</small><b>Lights on</b><p>The page closes at dusk: one relit render behind the contact details, with the building lights coming on as you reach the form.</p></div>
+  </div>
 </section>
 
 <script>
 (function(){
-  const hero  = document.getElementById('depthHero');
-  const stage = hero.querySelector('.dh-stage');
-  const root  = document.documentElement;
-  const clamp = (v,a,b)=>Math.min(b,Math.max(a,v));
-  const ease  = t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  const seg=(p,a,b)=>ease(clamp((p-a)/(b-a),0,1));
+  const anchor=el=>el.dataset.anchor?el.dataset.anchor.split(',').map(Number):null;
 
-  // Try to load NB3 layers. Show them only if ALL load (no partial scene).
-  const slots = [...hero.querySelectorAll('[data-layer]')];
-  Promise.all(slots.map(s=>new Promise(res=>{
-    const img = new Image();
-    img.onload = ()=>res({s,img}); img.onerror = ()=>res(null);
-    img.src = 'layers/'+s.dataset.layer+'.png';
-    img.alt = ''; img.setAttribute('aria-hidden','true');
-  }))).then(r=>{
-    if (r.every(Boolean)) {
-      r.forEach(({s,img})=>s.appendChild(img));
-      document.getElementById('modeLabel').textContent = 'NB3 layers';
-      hero.classList.add('has-layers');
-    }
-    hero.classList.remove('is-loading');
+  // Reveal each pinned section only once all its images have loaded (no partial scene)
+  document.querySelectorAll('.pin').forEach(sec=>{
+    const imgs=[...sec.querySelectorAll('img')];
+    Promise.all(imgs.map(i=>i.complete?Promise.resolve():new Promise(r=>{i.onload=i.onerror=r;})))
+      .then(()=>sec.classList.remove('is-loading'));
   });
+  const progress=sec=>clamp(-sec.getBoundingClientRect().top/(sec.offsetHeight-innerHeight),0,1);
 
-  let ticking = false;
-  function update(){
-    ticking = false;
-    const rect = hero.getBoundingClientRect();
-    const run  = hero.offsetHeight - window.innerHeight;
-    const p    = clamp(-rect.top / run, 0, 1);
-    stage.style.setProperty('--p', p.toFixed(4));
-    // dusk crossfade between 25% and 70% of the runway
-    stage.style.setProperty('--dusk', ease(clamp((p-.25)/.45,0,1)).toFixed(4));
-    // second beat appears late
-    stage.style.setProperty('--beat', ease(clamp((p-.62)/.2,0,1)).toFixed(4));
+  // Keep a layer's contact point glued to where the plate carries it, then scale a little more about it
+  function place(el,scene,sPlate,sExtra,O){
+    const [ax,ay]=anchor(el), W=scene.offsetWidth, H=scene.offsetHeight;
+    const tx=(O[0]+(ax-O[0])*sPlate-ax)*W, ty=(O[1]+(ay-O[1])*sPlate-ay)*H;
+    el.style.transformOrigin=(ax*100)+'% '+(ay*100)+'%';
+    el.style.transform='translate('+tx.toFixed(2)+'px,'+ty.toFixed(2)+'px) scale('+(sPlate*sExtra).toFixed(4)+')';
   }
-  const onScroll = ()=>{ if(!ticking){ ticking=true; requestAnimationFrame(update);} };
-  addEventListener('scroll', onScroll, {passive:true});
-  addEventListener('resize', onScroll);
-  update();
+
+  // ---- 1. hero
+  const hero=document.getElementById('hero'), hs=hero.querySelector('.pin-stage'), hsc=hero.querySelector('.scene');
+  const hPlate=hero.querySelector('.plate'), hGarden=hero.querySelector('.garden'), hPeople=hero.querySelector('.people'), hCopy=hero.querySelector('.dh-copy');
+  function heroUpdate(){
+    const p=progress(hero), m=seg(p,0,.85), O=anchor(hPlate), sP=1+m*.10;
+    hPlate.style.transformOrigin=(O[0]*100)+'% '+(O[1]*100)+'%';
+    hPlate.style.transform='scale('+sP.toFixed(4)+')';
+    place(hGarden,hsc,sP,1+m*.05,O);
+    place(hPeople,hsc,sP,1+m*.07,O);
+    hCopy.style.transform='translateY('+(m*-6).toFixed(2)+'%) scale('+(1-m*.12).toFixed(4)+')';
+    hCopy.style.opacity=clamp(1-p*1.7,0,1).toFixed(3);
+    const d=seg(p,.22,.67);
+    hs.style.setProperty('--dusk',d.toFixed(4));
+    hs.style.setProperty('--pb',(1-d*.42).toFixed(3));
+    hs.style.setProperty('--ps',(1-d*.25).toFixed(3));
+    hs.style.setProperty('--beat',seg(p,.62,.82).toFixed(4));
+    hs.style.setProperty('--cue',clamp(1-p*8,0,1).toFixed(3));
+  }
+
+  // ---- 2. built in layers
+  const bl=document.getElementById('layers'), bs=bl.querySelector('.pin-stage');
+  const bGarden=bl.querySelector('.garden'), bPeople=bl.querySelector('.people'), steps=[...bl.querySelectorAll('.bl-steps li')];
+  const bScene=bl.querySelector('.scene');
+  function layersUpdate(){
+    const p=progress(bl);
+    const wipe=seg(p,.08,.36), g=seg(p,.40,.54), pe=seg(p,.56,.70), d=seg(p,.74,.92);
+    bs.style.setProperty('--wipe',wipe.toFixed(4));
+    bs.style.setProperty('--wl',(wipe>0&&wipe<1?1:0));
+    bGarden.style.opacity=g.toFixed(3);
+    bGarden.style.transform='translateY('+((1-g)*5).toFixed(2)+'%)';
+    bPeople.style.opacity=pe.toFixed(3);
+    bPeople.style.transform='translateX('+((1-pe)*7).toFixed(2)+'%)';
+    bs.style.setProperty('--dusk',d.toFixed(4));
+    bs.style.setProperty('--pb',(1-d*.42).toFixed(3));
+    bs.style.setProperty('--ps',(1-d*.25).toFixed(3));
+    // gentle push-in across the whole section
+    bScene.style.transform='';
+    const s=1+p*.06;
+    bl.querySelectorAll('.scene > .layer').forEach(l=>{ if(l!==bGarden&&l!==bPeople){l.style.transformOrigin='50% 62%';l.style.transform='scale('+s.toFixed(4)+')';} });
+    bGarden.style.transformOrigin=bPeople.style.transformOrigin='50% 62%';
+    bGarden.style.transform+=' scale('+s.toFixed(4)+')';
+    bPeople.style.transform+=' scale('+s.toFixed(4)+')';
+    const active=p<.38?(p<.06?0:1):p<.55?2:p<.72?3:4;
+    steps.forEach((li,i)=>li.classList.toggle('on',i===active));
+  }
+
+  // ---- 3. depth cards (scroll + pointer)
+  const cards=[...document.querySelectorAll('.dc')];
+  cards.forEach(c=>{
+    c._mx=0;c._tx=0;
+    c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c._tx=((e.clientX-r.left)/r.width-.5)*2;kick();});
+    c.addEventListener('pointerleave',()=>{c._tx=0;kick();});
+  });
+  function cardsUpdate(){
+    let again=false;
+    cards.forEach(c=>{
+      const r=c.getBoundingClientRect();
+      if(r.bottom<-100||r.top>innerHeight+100) return;
+      const q=clamp(((r.top+r.height/2)-innerHeight/2)/(innerHeight/2+r.height/2),-1,1); // +1 below, -1 above
+      c._mx+=(c._tx-c._mx)*.12; if(Math.abs(c._tx-c._mx)>.002) again=true;
+      const t=(1-q)/2; // 0 entering → 1 leaving
+      const far=c.querySelector('.far'), mid=c.querySelector('.mid'), near=c.querySelector('.near');
+      far.style.transform='translate('+(c._mx*-8).toFixed(1)+'px,'+(q*3).toFixed(2)+'%) scale(1.10)';
+      mid.style.transform='translateX('+(c._mx*4).toFixed(1)+'px) scale('+(1.03+t*.03).toFixed(4)+')';
+      near.style.transform='translateX('+(c._mx*14).toFixed(1)+'px) scale('+(1.03+t*.09).toFixed(4)+')';
+    });
+    return again;
+  }
+
+  let ticking=false;
+  function frame(){
+    ticking=false;
+    heroUpdate(); layersUpdate();
+    if(cardsUpdate()) kick();
+  }
+  function kick(){ if(!ticking){ticking=true;requestAnimationFrame(frame);} }
+  addEventListener('scroll',kick,{passive:true});
+  addEventListener('resize',kick);
+  frame();
 })();
 </script>
 </body>
