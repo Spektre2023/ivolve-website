@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Ivolve Studios v58 | Built 2026-10-15 | Ace Residences tour live; 688 Pacific staged behind coming-soon placeholder -->
+<!-- Ivolve Studios v58-depthtest | 2026-12-09 | PREVIEW ONLY: holographic depth tilt on card 01 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -341,6 +341,13 @@ h1.hero-title em{font-style:italic;color:var(--accent2)}
 .project-card-media{position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;background:var(--surface)}
 .project-card-img-bg{position:absolute;inset:0;background-size:cover;background-position:left center;transition:transform 8s ease-out;z-index:0;transform:scale(1.12) translateX(0%)}
 .project-card:hover .project-card-img-bg{transform:scale(1.12) translateX(-8%)}
+.project-card-depth{position:absolute;inset:0;z-index:0;transform:scale(1.12) translateX(0%);transition:transform 8s ease-out;pointer-events:none}
+.project-card:hover .project-card-depth{transform:scale(1.12) translateX(-8%)}
+.project-card-depth img{position:absolute;inset:-14px;width:calc(100% + 28px);height:calc(100% + 28px);object-fit:cover;object-position:left center;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;pointer-events:none;
+  transform:translate3d(var(--dx,0px),var(--dy,0px),0);transition:transform .5s cubic-bezier(.25,.46,.45,.94),filter .4s}
+.project-card:hover .project-card-depth img{transition:transform .12s ease-out,filter .4s}
+.project-card:hover .pcd-near{filter:drop-shadow(0 10px 14px rgba(0,0,0,.35)) brightness(1.04)}
 .project-card-media-overlay{position:absolute;inset:0;background:rgba(6,6,6,.18);transition:background .4s;z-index:2}
 .project-card:hover .project-card-media-overlay{background:rgba(6,6,6,.04)}
 .project-card-number{position:absolute;top:18px;left:22px;font-family:var(--font-display);font-size:14px;font-weight:300;color:rgba(255,255,255,.7);letter-spacing:.1em;z-index:3}
@@ -1142,6 +1149,7 @@ function setSmartSrc(img, url){
 const PROJECTS = [
   {
     key:'pacific', displayName:'688 Pacific Highway', location:'Chatswood, NSW',
+    depthLayers:{far:'images/depth/688-far.jpg',mid:'images/depth/688-mid.webp',near:'images/depth/688-near.webp'},
     description:'Premium residential development. Penthouse interiors, kitchen joinery, and hero streetscape.',
     tags:['Residential','Penthouse','Interior CGI','Streetscape'],
     heroVideo:null,
@@ -1496,7 +1504,11 @@ PROJECTS.forEach((proj, pi) => {
 
   card.innerHTML = `
     <div class="project-card-media">
-      <div class="project-card-img-bg" style="background-image:url('${proj.heroImage}')"></div>
+      ${proj.depthLayers ? `<div class="project-card-depth" aria-hidden="true">
+        <img class="pcd-far"  src="${proj.depthLayers.far}"  alt="" loading="lazy" draggable="false">
+        <img class="pcd-mid"  src="${proj.depthLayers.mid}"  alt="" loading="lazy" draggable="false">
+        <img class="pcd-near" src="${proj.depthLayers.near}" alt="" loading="lazy" draggable="false">
+      </div>` : `<div class="project-card-img-bg" style="background-image:url('${proj.heroImage}')"></div>`}
       <div class="project-card-media-overlay"></div>
       <div class="project-card-tilt-shine"></div>
       <div class="project-card-tilt-shine-edge"></div>
@@ -1788,6 +1800,8 @@ document.querySelectorAll('a,button,.project-card,.service-card,.gallery-thumb,.
 
   document.querySelectorAll('.project-card').forEach(card => {
     const shine = card.querySelector('.project-card-tilt-shine');
+    const depth = card.querySelector('.project-card-depth');
+    const DEPTH = [['.pcd-far',-18],['.pcd-mid',6],['.pcd-near',26]];
 
     card.addEventListener('mousemove', e => {
       const rect = card.getBoundingClientRect();
@@ -1797,6 +1811,15 @@ document.querySelectorAll('a,button,.project-card,.service-card,.gallery-thumb,.
       const tiltY = (x - 0.5) *  TILT_MAX;
 
       card.style.transform = `perspective(900px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale(1.025)`;
+
+      // Depth planes: near slides toward the cursor, far slides away (parallax inside the card)
+      if(depth){
+        const dx = x - 0.5, dy = y - 0.5;
+        DEPTH.forEach(([sel,k]) => {
+          const el = depth.querySelector(sel);
+          if(el){ el.style.setProperty('--dx',(dx*k).toFixed(2)+'px'); el.style.setProperty('--dy',(dy*k*.7).toFixed(2)+'px'); }
+        });
+      }
 
       // Move specular highlight to follow cursor on the ::before pseudo
       if(shine){
@@ -1815,6 +1838,7 @@ document.querySelectorAll('a,button,.project-card,.service-card,.gallery-thumb,.
       card.style.transition = 'transform .6s cubic-bezier(.25,.46,.45,.94), box-shadow .4s ease';
       card.style.transform = '';
       if(shine) shine.style.backgroundImage = '';
+      if(depth) depth.querySelectorAll('img').forEach(el=>{el.style.setProperty('--dx','0px');el.style.setProperty('--dy','0px');});
       setTimeout(() => { card.style.transition = ''; }, 600);
     });
 
