@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Depth Hero Test — Ivolve Studios</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Syne:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060606;--text:#f4f1ec;--text-muted:#c9c5bf;--text-dim:#9b958d;
+  --accent:#c9a87c;--accent2:#e0c89a;
+  --font-display:'Cormorant Garamond',serif;--font-ui:'Syne',sans-serif;
+  --p:0; /* scroll progress 0..1, set by JS */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:var(--font-ui)}
+body{overflow-x:hidden}
+
+/* ---- test banner ---- */
+.test-flag{position:fixed;top:12px;left:12px;z-index:50;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  background:rgba(6,6,6,.7);border:1px solid rgba(201,168,124,.4);color:var(--accent);padding:6px 10px;border-radius:2px;backdrop-filter:blur(6px)}
+.test-flag b{color:var(--text)}
+
+/* ---- depth hero ---- */
+.dh{position:relative;height:320vh}               /* scroll runway */
+.dh-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#000}
+.dh-layer{position:absolute;inset:0;will-change:transform,opacity;pointer-events:none}
+.dh-layer img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* L0: background plate (day under dusk). Slowest. */
+.dh-plate{transform:scale(calc(1.18 - var(--p)*0.10))}
+.dh-plate .dusk{position:absolute;inset:0;opacity:var(--dusk,0)}
+
+/* Headline sits BETWEEN the plate and the building layer */
+.dh-copy{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  padding:0 16px;transform:translateY(calc(var(--p)*-14vh)) scale(calc(1 - var(--p)*0.08));opacity:calc(1 - var(--p)*1.6)}
+.dh-eyebrow{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--accent2);margin-bottom:18px}
+.dh-title{font-family:var(--font-display);font-weight:300;font-size:clamp(44px,9vw,148px);line-height:.92;letter-spacing:-.01em;
+  text-shadow:0 2px 40px rgba(0,0,0,.35)}
+.dh-title em{font-style:italic;color:var(--accent2)}
+
+/* L1: building cut-out (NB3). Mid speed. */
+.dh-building{transform-origin:50% 100%;transform:scale(calc(1.10 - var(--p)*0.04))}
+/* L2: people / foreground (NB3). Fastest; contact point pinned to bottom edge. */
+.dh-front{transform-origin:50% 100%;transform:scale(calc(1.06 + var(--p)*0.10))}
+
+/* vignette + bottom fade into next section */
+.dh-shade{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(0,0,0,.45) 100%),
+             linear-gradient(to bottom,transparent 70%,var(--bg) 100%);
+  opacity:calc(.55 + var(--p)*.45)}
+
+/* second beat */
+.dh-beat{position:absolute;left:0;right:0;bottom:12vh;text-align:center;padding:0 16px;
+  opacity:var(--beat,0);transform:translateY(calc((1 - var(--beat,0))*30px))}
+.dh-beat p{font-family:var(--font-display);font-style:italic;font-size:clamp(22px,3vw,40px);color:var(--text)}
+.dh-beat span{display:block;margin-top:10px;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--text-dim)}
+
+.dh-cue{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:.3em;text-transform:uppercase;
+  color:var(--text-dim);opacity:calc(1 - var(--p)*6)}
+
+/* poster fallback until all layers have loaded */
+.dh.is-loading .dh-layer:not(.dh-plate){opacity:0}
+
+/* ---- after section ---- */
+.after{min-height:100vh;padding:18vh 16px;max-width:820px;margin:0 auto}
+.after h2{font-family:var(--font-display);font-weight:300;font-size:clamp(34px,5vw,64px);margin-bottom:24px}
+.after p{color:var(--text-muted);line-height:1.7;margin-bottom:16px}
+.after code{color:var(--accent2)}
+
+@media (max-width:700px){
+  .dh{height:260vh}
+  .dh-plate img,.dh-building img,.dh-front img{object-position:58% 50%}
+}
+</style>
+</head>
+<body>
+
+<div class="test-flag">Test page · <b id="modeLabel">plates only</b></div>
+
+<section class="dh is-loading" id="depthHero" aria-label="Featured project">
+  <div class="dh-stage">
+    <div class="dh-layer dh-plate">
+      <img class="day" src="img/day.jpg" alt="Residential building entry, rendered by Ivolve Studios">
+      <img class="dusk" src="img/dusk.jpg" alt="" aria-hidden="true">
+    </div>
+
+    <div class="dh-copy">
+      <div class="dh-eyebrow">Ivolve Studios · Sydney</div>
+      <h1 class="dh-title">Architecture,<br><em>before it exists.</em></h1>
+    </div>
+
+    <!-- NB3 layer slots: filled automatically when the files exist -->
+    <div class="dh-layer dh-building" data-layer="building"></div>
+    <div class="dh-layer dh-front" data-layer="front"></div>
+
+    <div class="dh-shade"></div>
+    <div class="dh-beat"><p>Day to dusk, from a single model.</p><span>Photoreal CGI · Film · Virtual Tours</span></div>
+    <div class="dh-cue">Scroll</div>
+  </div>
+</section>
+
+<section class="after">
+  <h2>What you're looking at</h2>
+  <p>This is a test of a layered, scroll-driven hero for the Ivolve website. As you scroll, the camera eases back, the headline recedes, and the building moves from day to dusk.</p>
+  <p>Right now it runs on the two finished renders only. When the Nano Banana 3 layer split is added (<code>layers/building.png</code> and <code>layers/front.png</code>), the building and the people separate from the background and move at their own speeds, with the headline sitting between them.</p>
+</section>
+
+<script>
+(function(){
+  const hero  = document.getElementById('depthHero');
+  const stage = hero.querySelector('.dh-stage');
+  const root  = document.documentElement;
+  const clamp = (v,a,b)=>Math.min(b,Math.max(a,v));
+  const ease  = t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+
+  // Try to load NB3 layers. Show them only if ALL load (no partial scene).
+  const slots = [...hero.querySelectorAll('[data-layer]')];
+  Promise.all(slots.map(s=>new Promise(res=>{
+    const img = new Image();
+    img.onload = ()=>res({s,img}); img.onerror = ()=>res(null);
+    img.src = 'layers/'+s.dataset.layer+'.png';
+    img.alt = ''; img.setAttribute('aria-hidden','true');
+  }))).then(r=>{
+    if (r.every(Boolean)) {
+      r.forEach(({s,img})=>s.appendChild(img));
+      document.getElementById('modeLabel').textContent = 'NB3 layers';
+      hero.classList.add('has-layers');
+    }
+    hero.classList.remove('is-loading');
+  });
+
+  let ticking = false;
+  function update(){
+    ticking = false;
+    const rect = hero.getBoundingClientRect();
+    const run  = hero.offsetHeight - window.innerHeight;
+    const p    = clamp(-rect.top / run, 0, 1);
+    stage.style.setProperty('--p', p.toFixed(4));
+    // dusk crossfade between 25% and 70% of the runway
+    stage.style.setProperty('--dusk', ease(clamp((p-.25)/.45,0,1)).toFixed(4));
+    // second beat appears late
+    stage.style.setProperty('--beat', ease(clamp((p-.62)/.2,0,1)).toFixed(4));
+  }
+  const onScroll = ()=>{ if(!ticking){ ticking=true; requestAnimationFrame(update);} };
+  addEventListener('scroll', onScroll, {passive:true});
+  addEventListener('resize', onScroll);
+  update();
+})();
+</script>
+</body>
+</html>
